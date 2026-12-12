@@ -37,7 +37,7 @@ canvas{width:100%;height:100%;object-fit:contain}
 #app .act{width:calc(var(--s)*3.46);height:calc(var(--s)*2.88)}
 #app .act button.sh{width:calc(var(--s)*1.08);height:calc(var(--s)*.55)}
 #app .joy{width:calc(var(--s)*2.1);height:calc(var(--s)*2.1)}
-.pad{opacity:.82}
+.pad{opacity:var(--po,.82)}
 #app #p1{left:calc(6px + var(--safe,0px))}#app #p2{right:calc(6px + var(--safe,0px))}
 #app.solo #p1{right:calc(6px + var(--safe,0px));justify-content:space-between}#app.solo #p2{visibility:hidden}
 .c{display:grid;grid-template:repeat(2,var(--s))/repeat(3,var(--s));gap:3px}
@@ -121,6 +121,29 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 .doc{flex:1;overflow-y:auto;touch-action:pan-y;padding:8px 16px;font-size:13px;line-height:1.5}
 .set{display:flex;flex-direction:column;gap:6px}#lobby .set button{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:17px}.set b{color:#ffcf3f}
 #lobby .modes{grid-auto-rows:1fr}#net input{font:700 20px system-ui;width:7em;text-align:center;padding:8px;border-radius:8px;border:2px solid #fff6;background:#0008;color:#fff;user-select:text;-webkit-user-select:text}#net .row{display:flex;gap:10px;align-items:center;justify-content:center}
+
+/* --- tùy chỉnh nút điều khiển --- */
+#app{--mx:var(--dmx,0);--my:var(--dmy,0);--ms:var(--dms,1);--ax:var(--dax,0);--ay:var(--day,0);--as:var(--das,1)}
+#app.solo{--mx:var(--smx,0);--my:var(--smy,0);--ms:var(--sms,1);--ax:var(--sax,0);--ay:var(--say,0);--as:var(--sas,1)}
+#p2{--sx:-1}
+#app .dpad{transform:translate(calc(var(--s)*var(--mx)*var(--sx,1)),calc(var(--s)*var(--my))) scale(var(--ms))}
+#app .act{transform:translate(calc(var(--s)*var(--ax)*var(--sx,1)),calc(var(--s)*var(--ay))) scale(var(--as))}
+#app.sw #p1{flex-direction:row-reverse}#app.sw #p2{flex-direction:row}
+#app.pe #start,#app.pe #pb,#app.pe .fs,#app.pe #ml{visibility:hidden!important}
+#app.pe .pad{visibility:visible!important;opacity:var(--po,.82)!important}
+#app.pe.solo #p2{visibility:hidden!important}
+#app.pe .pick{outline:2px dashed #ffcf3f;outline-offset:8px;border-radius:12px}
+#pe{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#262b40,#0b0c10 78%);font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+#pe .hint{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:15px;color:#ffffff66;pointer-events:none}
+#pe .pbox{position:absolute;z-index:4;left:50%;top:5%;transform:translateX(-50%);width:min(96%,560px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0b0c10ee;border:1px solid #ffcf3f88;border-radius:10px;font-size:14px;font-weight:700}
+#pe .prow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:space-between}
+#pe .prow>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#pe b.t{color:#ffcf3f;font-style:italic;font-size:16px}
+#pe button{border:1px solid #ffffff30;border-radius:6px;box-shadow:none;transform:none;background:#222636;color:#fff;font:700 14px/1 'Barlow Condensed','Arial Narrow',system-ui,sans-serif;height:30px;padding:0 10px;min-width:30px;touch-action:none}
+#pe button:active{filter:brightness(1.5)}
+#pe button.sel{background:#ffcf3f;color:#14120a;border-color:#ffcf3f}
+#pe button.okb{background:#2fcf7a;color:#06140c;border-color:#2fcf7a}
+#pe .st i{font-style:normal;min-width:42px;text-align:center}
 </style>
 </head>
 <body>
@@ -132,6 +155,7 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 <div class="over" id="pause" style="display:none"></div>
 <canvas width="640" height="360"></canvas>
 <button class="fs" aria-label="Toàn màn hình" style="position:absolute;z-index:2;left:calc(50% + 22px);top:15%;width:30px;height:30px;font-size:18px">⛶</button>
+<div id="pe" style="display:none"><div class="hint">Kéo từng cụm nút để dời vị trí</div><div class="pbox"></div></div>
 <div id="tip" role="status" style="display:none;position:absolute;z-index:5;left:10%;right:10%;top:6px;background:#000e;border:1px solid #ffd32a;border-radius:10px;padding:8px;font-size:12px;text-align:center"></div>
 <div id="start">
 <div class="rs"><h1>ĐẤU TRƯỜNG K.O.</h1><div class="row"><button id="go">Bắt đầu đấu</button><button class="m" id="home">Về sảnh</button></div></div>
@@ -182,7 +206,7 @@ return PR[p]||(PR[p]=[...document.querySelectorAll(`#p${p+1} [data-k]`)].map(el=
 function near(x,y,p){let best=null,score=9;for(const o of padRects(+p)){
 if(Math.hypot(Math.max(o.l-x,0,x-o.r),Math.max(o.t-y,0,y-o.b))>22)continue;
 const c=Math.hypot(x-o.x,y-o.y)/o.m;if(c<score){score=c;best=o.el}}return best}
-addEventListener('pointerdown',e=>{if(e.target.closest('.over,#start,#pb,.fs,#nx'))return;if(!held.size)prDirty=true;
+addEventListener('pointerdown',e=>{if($('#app').classList.contains('pe')||e.target.closest('.over,#start,#pb,.fs,#nx'))return;if(!held.size)prDirty=true;
 for(const p of net.on?[''+net.me]:cpu?['0']:['0','1']){const b=near(e.clientX,e.clientY,p);if(b){e.preventDefault();held.set(e.pointerId,{p,b:null});slide(e.pointerId,b);navigator.vibrate?.(8);return}}});
 addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(h)slide(e.pointerId,near(e.clientX,e.clientY,h.p))});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(held.has(e.pointerId)){slide(e.pointerId,null);held.delete(e.pointerId)}});
@@ -903,7 +927,7 @@ if(v==='main')el.innerHTML=`<header><b class="logo">ĐẤU TRƯỜNG K.O.</b><sp
 else if(v==='roster')el.innerHTML=top('KHO ĐẤU SĨ')+`<div class="home"><div class="show">${hero}<small class="u">Tuyệt chiêu: ${c.un||ULT[c.ut||c.st].name}</small><button data-main>${save.pick[0]===j?'Đang dùng':'Chọn làm chính'}</button></div>
 <div class="list">${ROSTER.map((o,n)=>`<button data-look="${n}" class="${n===j?'sel':''}" style="--c:${o.orb}"><canvas width="90" height="130" data-j="${n}" data-i="0"></canvas></button>`).join('')}</div></div>`;
 else if(v==='help')el.innerHTML=top('HƯỚNG DẪN')+`<div class="doc">${$('#help').innerHTML}</div>`;
-else el.innerHTML=top('CÀI ĐẶT')+`<div class="doc set"><button data-s="df">Độ khó máy<b>${DIFF[save.df??1].n}</b></button><button data-s="mute">Âm thanh<b>${save.mute?'Tắt':'Bật'}</b></button><button data-s="one">Combo 20 đòn kết liễu<b>${save.one===false?'Tắt':'Bật'}</b></button><button data-s="novib">Rung<b>${save.novib?'Tắt':'Bật'}</b></button><button data-s="lite">Đồ họa<b>${save.lite?'Nhẹ (đỡ giật)':'Đẹp'}</b></button><button data-s="fs">Toàn màn hình<b>›</b></button></div>`;
+else el.innerHTML=top('CÀI ĐẶT')+`<div class="doc set"><button data-s="df">Độ khó máy<b>${DIFF[save.df??1].n}</b></button><button data-s="mute">Âm thanh<b>${save.mute?'Tắt':'Bật'}</b></button><button data-s="one">Combo 20 đòn kết liễu<b>${save.one===false?'Tắt':'Bật'}</b></button><button data-s="novib">Rung<b>${save.novib?'Tắt':'Bật'}</b></button><button data-s="lite">Đồ họa<b>${save.lite?'Nhẹ (đỡ giật)':'Đẹp'}</b></button><button data-s="pad">Tùy chỉnh nút điều khiển<b>›</b></button><button data-s="fs">Toàn màn hình<b>›</b></button></div>`;
 const L=el.querySelector('.list');if(L)paint(L);
 el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;beep(520,.05);
 if('online'in d){netMenu();return}
@@ -912,9 +936,62 @@ else if(d.m){mode=(+d.m+3)%4;$('#mode').onclick({target:$('#mode')});turn=0;$('#
 else if(d.look){const y=L.scrollTop;look=+d.look;lobby('roster');el.querySelector('.list').scrollTop=y}
 else if('main'in d){save.pick[0]=look;wear();lobby('roster')}
 else if(d.s==='fs')st.querySelector('.fs').click();
+else if(d.s==='pad')padEdit();
 else{if(d.s==='one')save.one=save.one===false;else if(d.s==='df')$('#diff').onclick();else save[d.s]=!save[d.s];wear();lobby('set')}});
 if(!lbOn){lbOn=true;requestAnimationFrame(lbDraw)}}
 $('#home').onclick=()=>{$('#go').textContent='Bắt đầu đấu';lobby('main')};
+
+/* ===== Tùy chỉnh nút điều khiển (cụm di chuyển + cụm combo) ===== */
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+function padCfg(){const p=save.pad&&typeof save.pad==='object'?save.pad:(save.pad={});
+p.op=clampN(+(p.op??.82)||.82,.2,1);p.sw=!!p.sw;
+for(const L of['s','d'])for(const C of['m','a']){const o=p[L+C]&&typeof p[L+C]==='object'?p[L+C]:(p[L+C]={});o.s=clampN(+o.s||1,.6,1.6);o.x=clampN(+o.x||0,-12,12);o.y=clampN(+o.y||0,-12,12)}
+return p}
+function applyPad(){const p=padCfg(),a=$('#app'),st=a.style;st.setProperty('--po',p.op);a.classList.toggle('sw',p.sw);
+for(const L of['s','d'])for(const C of['m','a']){const o=p[L+C],k='--'+L+C;st.setProperty(k+'s',o.s);st.setProperty(k+'x',o.x);st.setProperty(k+'y',o.y)}
+prDirty=true}
+let PE=null;
+function padEdit(){const a=$('#app');PE={L:a.classList.contains('solo')?'s':'d',C:'m',was:a.classList.contains('solo'),drag:null,rep:0,rt:0};
+a.classList.add('pe');$('#pe').style.display='block';peView()}
+function peView(){const a=$('#app');a.classList.toggle('solo',PE.L==='s');
+peRescue();document.querySelectorAll('.pad .dpad,.pad .act').forEach(x=>x.classList.toggle('pick',x.classList.contains(PE.C==='m'?'dpad':'act')));
+const c=(k,on,t)=>`<button data-pe="${k}" class="${on?'sel':''}">${t}</button>`;
+$('#pe .pbox').innerHTML=`<div class="prow"><b class="t">TÙY CHỈNH NÚT</b><span>${c('L:s',PE.L==='s','Đấu máy')}${c('L:d',PE.L==='d','2 người')}</span></div>
+<div class="prow"><span>${c('C:m',PE.C==='m','Cụm di chuyển')}${c('C:a',PE.C==='a','Cụm combo')}</span><span class="st">Cỡ<button data-st="s-">−</button><i id="pv-s"></i><button data-st="s+">+</button></span></div>
+<div class="prow"><span class="st">Độ đậm<button data-st="o-">−</button><i id="pv-o"></i><button data-st="o+">+</button></span><span><button data-pe="sw"></button><button data-pe="rs">Mặc định</button><button data-pe="ok" class="okb">Xong</button></span></div>`;
+peVals();prDirty=true}
+function peRescue(){const p=padCfg();let ch=false;
+document.querySelectorAll(PE.L==='s'?'#p1 .dpad,#p1 .act':'.pad .dpad,.pad .act').forEach(c=>{const r=c.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
+if(cx<4||cy<4||cx>innerWidth-4||cy>innerHeight-4){const o=p[PE.L+(c.classList.contains('dpad')?'m':'a')];o.x=o.y=0;ch=true}});
+if(ch){applyPad();wear()}}
+function peVals(){const p=padCfg(),o=p[PE.L+PE.C];$('#pv-s').textContent=Math.round(o.s*100)+'%';$('#pv-o').textContent=Math.round(p.op*100)+'%';$('#pe [data-pe=sw]').textContent='Đổi bên: '+(p.sw?'Bật':'Tắt')}
+function peStep(k){const p=padCfg(),o=p[PE.L+PE.C],d=k[1]==='+'?.05:-.05;
+if(k[0]==='s')o.s=clampN(Math.round((o.s+d)*100)/100,.6,1.6);else p.op=clampN(Math.round((p.op+d)*100)/100,.2,1);
+applyPad();peVals()}
+function peStop(){if(!PE)return;clearTimeout(PE.rt);clearInterval(PE.rep);PE.rt=PE.rep=0;if(PE.dirty){PE.dirty=false;wear()}}
+function peClose(){peStop();const a=$('#app');a.classList.remove('pe');a.classList.toggle('solo',PE.was);$('#pe').style.display='none';
+document.querySelectorAll('.pick').forEach(x=>x.classList.remove('pick'));PE=null;wear();prDirty=true;lobby('set')}
+function peHit(x,y){let best=null,sc=1e9;
+for(const c of document.querySelectorAll(PE.L==='s'?'#p1 .dpad,#p1 .act':'.pad .dpad,.pad .act')){const r=c.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+if(d<16){const m=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2);if(m<sc){sc=m;best=c}}}return best}
+$('#pe').addEventListener('click',e=>{const b=e.target.closest('[data-pe]');if(!b||!PE)return;const k=b.dataset.pe;
+if(k.startsWith('L:')){PE.L=k[2];peView()}else if(k.startsWith('C:')){PE.C=k[2];peView()}
+else if(k==='sw'){const p=padCfg();p.sw=!p.sw;for(const L of['s','d'])for(const C of['m','a'])p[L+C].x=-p[L+C].x||0;applyPad();peRescue();wear();peVals()}
+else if(k==='rs'){save.pad=null;padCfg();applyPad();wear();peView()}
+else if(k==='ok')peClose()});
+$('#pe').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-st]');if(!b||!PE)return;e.preventDefault();const k=b.dataset.st;
+peStop();PE.dirty=true;peStep(k);PE.rt=setTimeout(()=>{PE.rep=setInterval(()=>peStep(k),90)},380)});
+addEventListener('pointerdown',e=>{if(!PE||e.target.closest('#pe .pbox'))return;const c=peHit(e.clientX,e.clientY);if(!c)return;e.preventDefault();
+const C=c.classList.contains('dpad')?'m':'a',o=padCfg()[PE.L+C];if(PE.C!==C){PE.C=C;peView()}
+PE.drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,sg:c.closest('#p2')?-1:1,C,c}});
+addEventListener('pointermove',e=>{const d=PE&&PE.drag;if(!d||e.pointerId!==d.id)return;
+let dx=e.clientX-d.x,dy=e.clientY-d.y;if(document.body.clientHeight>document.body.clientWidth)[dx,dy]=[dy,-dx];
+const u=parseFloat(getComputedStyle($('#app')).getPropertyValue('--s'))||40,o=padCfg()[PE.L+d.C],px=o.x,py=o.y,sn=v=>Math.abs(v)<.12?0:Math.round(v*20)/20;
+o.x=clampN(sn(d.ox+d.sg*dx/u),-12,12);o.y=clampN(sn(d.oy+dy/u),-12,12);applyPad();
+const r=d.c.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
+if(cx<4||cy<4||cx>innerWidth-4||cy>innerHeight-4){o.x=px;o.y=py;applyPad()}PE.dirty=true});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!PE)return;if(PE.drag&&e.pointerId===PE.drag.id)PE.drag=null;peStop()});
+applyPad();
 wear();loading();setTimeout(prewarm,60);
 newRound();state='menu';lobby('main');
 const OV=[...document.querySelectorAll('.over')],covered=()=>OV.some(o=>o.style.display!=='none')||($('#start').style.display!=='none'&&!$('#start').classList.contains('res'));
