@@ -63,7 +63,7 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 #app .act button,#app .joy,#app .joy i{box-shadow:none}
 #app .act svg{filter:none}
 #app .act button.on{box-shadow:none;filter:none;background:#fff6}
-.dpad{display:grid;grid-template:repeat(3,calc(var(--s)*.78))/repeat(3,calc(var(--s)*.78));gap:2px;align-self:flex-end}
+.dpad{display:grid;grid-template:repeat(3,calc(var(--s)*.95))/repeat(3,calc(var(--s)*.95));gap:2px;align-self:flex-end}
 #app .dpad button{border-radius:2px;border:2px solid;border-color:#ffffff90 #00000090 #00000090 #ffffff90;background:#77777799;color:#fff;font-size:calc(var(--s)*.36);box-shadow:none}
 #app .dpad button.dg{background:#77777744;font-size:calc(var(--s)*.26)}
 #app .dpad button.on{background:#ddddddcc;color:#222;transform:none}
@@ -144,6 +144,13 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 #pe button.sel{background:#ffcf3f;color:#14120a;border-color:#ffcf3f}
 #pe button.okb{background:#2fcf7a;color:#06140c;border-color:#2fcf7a}
 #pe .st i{font-style:normal;min-width:42px;text-align:center}
+
+/* --- online: tay trái di chuyển, tay phải ra đòn (dàn ra hai bên) --- */
+#app.onl{--mx:var(--smx,0);--my:var(--smy,0);--ms:var(--sms,1);--ax:var(--sax,0);--ay:var(--say,0);--as:var(--sas,1)}
+#app.onl #p1,#app.onl #p2{left:calc(6px + var(--safe,0px));right:calc(6px + var(--safe,0px));flex-direction:row;justify-content:space-between;--sx:1}
+#app.onl.sw #p1,#app.onl.sw #p2{flex-direction:row-reverse}
+#app .dpad{position:relative}
+#app .dpad::before{content:'';position:absolute;inset:-6%;border-radius:8px;background:#ffffff14;border:2px solid #ffffff2e;pointer-events:none;z-index:-1}
 </style>
 </head>
 <body>
@@ -202,14 +209,29 @@ if(b){b.classList.add('on');for(const k of K(b))press(+b.dataset.p,k,true)}
 // chạm lệch một chút vẫn ăn: lấy nút gần ngón tay nhất
 let prDirty=true;const PR=[];
 function padRects(p){if(prDirty){PR.length=0;prDirty=false}
-return PR[p]||(PR[p]=[...document.querySelectorAll(`#p${p+1} [data-k]`)].map(el=>{const r=el.getBoundingClientRect();return{el,l:r.left,t:r.top,r:r.right,b:r.bottom,x:r.left+r.width/2,y:r.top+r.height/2,m:Math.max(r.width,r.height)}}))}
+return PR[p]||(PR[p]=[...document.querySelectorAll(`#p${p+1} .act [data-k]`)].map(el=>{const r=el.getBoundingClientRect();return{el,l:r.left,t:r.top,r:r.right,b:r.bottom,x:r.left+r.width/2,y:r.top+r.height/2,m:Math.max(r.width,r.height)}}))}
 function near(x,y,p){let best=null,score=9;for(const o of padRects(+p)){
 if(Math.hypot(Math.max(o.l-x,0,x-o.r),Math.max(o.t-y,0,y-o.b))>22)continue;
 const c=Math.hypot(x-o.x,y-o.y)/o.m;if(c<score){score=c;best=o.el}}return best}
+// D-pad vuông: cả khối là một vùng chạm rộng, hướng tính theo vị trí ngón so với tâm, kéo ra ngoài vẫn không tuột
+function dpadHit(x,y,p){const el=document.querySelector(`#p${+p+1} .dpad`);if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;
+const m=Math.max(r.width,r.height)*.25;
+return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m?{el,cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2,sz:Math.max(r.width,r.height)}:null}
+function dpadSet(h,x,y){const w={};
+if(x!=null){let dx=x-h.dp.cx,dy=y-h.dp.cy;if(document.body.clientHeight>document.body.clientWidth)[dx,dy]=[dy,-dx];
+const ax=Math.abs(dx),ay=Math.abs(dy);
+if(Math.hypot(dx,dy)>h.dp.sz*.1){
+if(dy<0){w.up=ay>=ax*.6;w.left=dx<0&&ax>=ay*.4;w.right=dx>0&&ax>=ay*.4}
+else if(ay>=ax*.9)w.down=true;
+else{w.left=dx<0;w.right=dx>0}}}
+const i=+h.p;for(const k of['left','right','up','down'])press(i,k,!!w[k]);
+const on=Object.keys(w).filter(k=>w[k]).sort().join(' ');
+h.dp.el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',!!on&&b.dataset.k.split(' ').sort().join(' ')===on))}
 addEventListener('pointerdown',e=>{if($('#app').classList.contains('pe')||e.target.closest('.over,#start,#pb,.fs,#nx'))return;if(!held.size)prDirty=true;
-for(const p of net.on?[''+net.me]:cpu?['0']:['0','1']){const b=near(e.clientX,e.clientY,p);if(b){e.preventDefault();held.set(e.pointerId,{p,b:null});slide(e.pointerId,b);navigator.vibrate?.(8);return}}});
-addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(h)slide(e.pointerId,near(e.clientX,e.clientY,h.p))});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(held.has(e.pointerId)){slide(e.pointerId,null);held.delete(e.pointerId)}});
+for(const p of net.on?[''+net.me]:cpu?['0']:['0','1']){const b=near(e.clientX,e.clientY,p);if(b){e.preventDefault();held.set(e.pointerId,{p,b:null});slide(e.pointerId,b);navigator.vibrate?.(8);return}
+const z=dpadHit(e.clientX,e.clientY,p);if(z){e.preventDefault();const h={p,b:null,dp:z};held.set(e.pointerId,h);dpadSet(h,e.clientX,e.clientY);navigator.vibrate?.(8);return}}});
+addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(h){if(h.dp)dpadSet(h,e.clientX,e.clientY);else slide(e.pointerId,near(e.clientX,e.clientY,h.p))}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const h=held.get(e.pointerId);if(h){if(h.dp)dpadSet(h,null);else slide(e.pointerId,null);held.delete(e.pointerId)}});
 document.querySelectorAll('.joy').forEach(j=>{
 const i=+j.dataset.j,knob=j.firstElementChild;let id=null;
 const set=(x,y)=>{const R=j.offsetWidth/2,m=Math.max(1,Math.hypot(x,y)/R);knob.style.transform=`translate(${x/m*.6}px,${y/m*.6}px)`;
@@ -1117,13 +1139,13 @@ cpu=false;tower=false;train=false;mode=0;
 save.pick=[c.pick[0],c.pick[1]];save.map=c.stage;save.one=c.one!==false;wear();
 $('#net').style.display='none';$('#start').style.display='none';
 $('#p'+(2-net.me)).style.display='none';$('#pb').style.display='none';$('#nx').style.display='';
-$('#app').classList.remove('solo');
+$('#app').classList.remove('solo');$('#app').classList.add('onl');prDirty=true;
 versus();
 }
 function netLeave(){
 if(!net.on)return;net.on=net.run=false;clearInterval(net.iv);
 try{nr&&nr.leave()}catch(e){}nr=null;
-$('#p1').style.display=$('#p2').style.display='';$('#pb').style.display='';$('#nx').style.display='none';nt('');np('');$('#net').style.display='none';
+$('#p1').style.display=$('#p2').style.display='';$('#app').classList.remove('onl');prDirty=true;$('#pb').style.display='';$('#nx').style.display='none';nt('');np('');$('#net').style.display='none';
 if(net.orig){save.pick[0]=net.orig[0];save.map=net.orig[1]}wear();
 for(const k of[0,1]){raw[k]={};rawHit[k]={};keys[k]={};hit[k]={}}
 }
