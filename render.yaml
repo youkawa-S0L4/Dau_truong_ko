@@ -3,7 +3,14 @@ services:
     name: dau-truong-ko
     runtime: node
     region: singapore
-    plan: free
-    buildCommand: npm install
+    plan: free            # lên gói trả phí (starter) khi có nhiều người chơi: không ngủ, ổn định hơn
+    buildCommand: npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MAX_PER_IP        # số kết nối online tối đa mỗi địa chỉ IP
+        value: "6"
+      # - key: ALLOWED_ORIGINS # chỉ cần khi đóng gói app bọc (Capacitor): https://localhost,capacitor://localhost
+      #   value: ""
