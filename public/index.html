@@ -168,7 +168,7 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 <div class="rs"><h1>ĐẤU TRƯỜNG K.O.</h1><div class="row"><button id="go">Bắt đầu đấu</button><button class="m" id="home">Về sảnh</button></div></div>
 <div id="lobby"></div>
 <div hidden><button id="mode"></button><button id="diff"></button><button class="fs"></button></div>
-<template id="help">Người 1 cầm bên đỏ, người 2 cầm bên xanh. Thắng 2 hiệp là chiến thắng.<br>□ Đấm, ✕ Đá, ○ Chưởng (35 năng lượng), △ Tuyệt chiêu (đầy năng lượng), ▼ Ngồi, ▼+□ Móc ngược, 🛡 Đỡ, ✊ Vật (phá đỡ), 🛡+□ Phản đòn (20 năng lượng)<br>▶ (tiến) + □ Thôi sơn đẩy lùi, ◀ (lùi) + □ Lùi quyền né đòn, ▶+✕ Phi cước, ◀+✕ Hồi cước hất ngã, ▲ nhảy rồi □/✕ Đánh trên không, ▶+○ Chưởng nhanh, ◀+○ Chưởng bay về, ▼+○ Chưởng quét đất. Đổi chiêu liên tục để ra BIẾN CHIÊU, XUNG PHONG, PHẢN CÔNG!<br>Bấm ◀◀ hoặc ▶▶ để lướt. Đòn trúng thì bấm tiếp nút khác để nối combo (càng nhiều đòn khác nhau càng mạnh, lặp một đòn sẽ yếu đi), ▼+✕ Quét chân. Bấm ▲ lần nữa để nhảy đôi, nhặt vật phẩm rơi. Đang bị đánh, bấm L1 để phá combo (30 năng lượng)</template>
+<template id="help">Người 1 cầm bên đỏ, người 2 cầm bên xanh. Thắng 2 hiệp là chiến thắng.<br>□ Đấm, ✕ Đá, ○ Chưởng (35 năng lượng), △ Tuyệt chiêu (đầy năng lượng), ▼ Ngồi, ▼+□ Móc ngược, 🛡 Đỡ, ✊ Vật (phá đỡ), 🛡+□ Phản đòn (20 năng lượng)<br>▶ (tiến) + □ Thôi sơn đẩy lùi, ◀ (lùi) + □ Lùi quyền né đòn, ▶+✕ Phi cước, ◀+✕ Hồi cước hất ngã, ▲ nhảy rồi □/✕ Đánh trên không, ▶+○ Chưởng nhanh, ◀+○ Chưởng bay về, ▼+○ Chưởng quét đất. Đổi chiêu liên tục để ra BIẾN CHIÊU, XUNG PHONG, PHẢN CÔNG!<br><b>Chiêu riêng mỗi nhân vật</b> (cần năng lượng xanh): ↓↘→ + □ chiêu 1, ↓↙← + ✕ chiêu 2, →↓↘ + □ chiêu thăng, ↓↘→ + ○ chưởng đặc biệt. Trên cảm ứng: trượt ngón ▼ rồi ▶ (hoặc chéo ◢) rồi bấm nút.<br>Bấm ◀◀ hoặc ▶▶ để lướt. Đòn trúng thì bấm tiếp nút khác để nối combo (càng nhiều đòn khác nhau càng mạnh, lặp một đòn sẽ yếu đi), ▼+✕ Quét chân. Bấm ▲ lần nữa để nhảy đôi, nhặt vật phẩm rơi. Đang bị đánh, bấm L1 để phá combo (30 năng lượng)</template>
 </div>
 <div class="over" id="sel" style="display:none"></div>
 <div class="over" id="vs" style="display:none"></div>
@@ -196,7 +196,7 @@ const btn=(i,k,cls,txt,style='')=>`<button class="${cls}" data-p="${i}" data-k="
 const SYM={s:['#ff7ad9','<rect x="5" y="5" width="14" height="14"/>','Đấm'],x:['#6fb6ff','<path d="M6 6l12 12M18 6L6 18"/>','Đá'],o:['#ff6470','<circle cx="12" cy="12" r="8"/>','Chưởng'],t:['#3ee6a8','<path d="M12 4l9 15H3z"/>','Tuyệt kỹ']};
 const face4=(i,k,x,b,d)=>{const[c,p,n]=SYM[k];return btn(i,k,'',`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${p}</svg><small>${n}</small>`,`--x:${x};--b:${b};--d:${d};--c:${c}`)};
 const sh=(i,k,txt,x)=>btn(i,k,'sh',txt,`--x:${x};--b:2.3`);
-[0,1].forEach(i=>$('#p'+(i+1)).innerHTML=`<div class="dpad">${[['up left','◤',1,1],['up','▲',1,2],['up right','◥',1,3],['left','◀',2,1],['right','▶',2,3],['down','▼',3,2]].map(([k,t,r,c])=>btn(i,k,t==='◤'||t==='◥'?'dg':'',t,`grid-area:${r}/${c}`)).join('')}</div><div class="act">${
+[0,1].forEach(i=>$('#p'+(i+1)).innerHTML=`<div class="dpad">${[['up left','◤',1,1],['up','▲',1,2],['up right','◥',1,3],['left','◀',2,1],['right','▶',2,3],['down','▼',3,2],['down left','◣',3,1],['down right','◢',3,3]].map(([k,t,r,c])=>btn(i,k,t==='◤'||t==='◥'||t==='◣'||t==='◢'?'dg':'',t,`grid-area:${r}/${c}`)).join('')}</div><div class="act">${
 face4(i,'s',0,.45,1.15)+face4(i,'x',1.15,0,1.1)+face4(i,'o',2.3,.45,1.1)+face4(i,'t',1.15,1.15,1.05)+sh(i,'guard','L1 Đỡ',0)+sh(i,'dash','L2 Lướt',1.18)+sh(i,'g','R1 Vật',2.36)}</div>`);
 function press(i,k,v){if(net.on&&i!==net.me)return;if(v&&!raw[i][k])rawHit[i][k]=true;raw[i][k]=v;if(!net.on){if(v&&!keys[i][k])hit[i][k]=true;keys[i][k]=v}}
 const held=new Map();
@@ -222,8 +222,9 @@ if(x!=null){let dx=x-h.dp.cx,dy=y-h.dp.cy;if(document.body.clientHeight>document
 const ax=Math.abs(dx),ay=Math.abs(dy);
 if(Math.hypot(dx,dy)>h.dp.sz*.1){
 if(dy<0){w.up=ay>=ax*.6;w.left=dx<0&&ax>=ay*.4;w.right=dx>0&&ax>=ay*.4}
-else if(ay>=ax*.9)w.down=true;
-else{w.left=dx<0;w.right=dx>0}}}
+else if(ay>=ax*1.7)w.down=true;
+else if(ax>=ay*1.7){w.left=dx<0;w.right=dx>0}
+else{w.down=true;w.left=dx<0;w.right=dx>0}}}
 const i=+h.p;for(const k of['left','right','up','down'])press(i,k,!!w[k]);
 const on=Object.keys(w).filter(k=>w[k]).sort().join(' ');
 h.dp.el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',!!on&&b.dataset.k.split(' ').sort().join(' ')===on))}
@@ -376,9 +377,23 @@ if(st==='rain'){if(t===8)p.mx=e.x;if(t>=10&&t<=38&&t%3===0)shots.push({x:p.mx+(t
 if(st==='flurry'){if(t>=6&&t<36&&!near(p.x,52))p.x+=Math.sign(e.x-p.x)*14;if(t>=12&&t<=32&&t%4===0&&near(p.x,80)){hit(10,0);SFX.swing()}if(t===38&&near(p.x,90)){hit(22,1);e.vy=-10}}
 if(st==='fortress'&&t<40){p.inv=2;if(t>=8){if(!p.done&&Math.abs(e.x-p.x)>36)p.x+=d*9;if(t%4===0)puff(p.x-d*20,FLOOR,'#e8d3b0',6,7)}}
 if(st==='dragon'){if(t===8)p.vy=-12;if(t>=8&&t<=32){p.x+=d*3;if(t%6===2&&Math.abs(e.x-p.x)<75&&Math.abs(e.y-p.y)<120){hit(22,t===32);e.vy=-6}}}}
-const hitOf=p=>{const m=MOVES[p.act],u=p.act==='t'&&ULT[st0(p)];return{box:u&&u.box||m.box,a:u?u.a:m.at,b:u?u.b:m.at+3}};
+const hitOf=p=>{const m=MOVES[p.act],u=p.act==='t'&&ULT[st0(p)];return{box:u&&u.box||m.box,a:u?u.a:m.at,b:u?u.b:m.at+(m.win||3)}};
 const FLOOR=230,COL=['#ff4757','#1e90ff'],NAME=['NGƯỜI CHƠI 1','NGƯỜI CHƠI 2'];
 const MOVES={w:{dmg:9,len:23,at:6,box:[0,70,32,0],kd:1},u:{dmg:13,len:28,at:5,box:[0,48,140,50],kd:1},s:{dmg:6,len:15,at:4,box:[0,48,90,68]},x:{dmg:10,len:22,at:8,box:[0,66,66,30]},o:{dmg:14,len:23,at:7,cost:35},t:{dmg:28,len:46,at:10,box:[0,60,100,20],cost:100,kd:1},g:{dmg:15,len:30,at:5,box:[0,32,90,30],kd:1},c:{dmg:0,len:30,at:99,cost:20},
+qrush:{as:'s',sp:1,dmg:16,len:24,at:6,win:4,box:[0,74,92,56],lx:46,push:16,stun:36,ring:1,cost:20},
+qwarp:{as:'s',sp:1,dmg:15,len:24,at:6,win:4,box:[0,70,90,56],warp:1,ring:1,cost:25},
+qgrab:{as:'g',sp:1,dmg:30,len:34,at:5,win:3,box:[0,44,90,30],kd:1,grab:1,lx:16,cost:25},
+qflame:{as:'s',sp:1,dmg:7,len:30,at:5,win:9,rh:[5,8,11],box:[0,66,92,52],lx:14,push:6,cost:25},
+qflip:{as:'x',sp:1,dmg:14,len:26,at:8,win:4,box:[0,104,110,0],lx:-14,dvy:-9,kd:1,ring:1,cost:20},
+qcounter:{as:'x',sp:1,dmg:20,len:30,at:10,win:4,box:[0,82,86,28],inv:12,lx:34,kd:1,ring:1,cost:30},
+qheal:{as:'c',sp:1,dmg:0,len:30,at:99,heal:14,inv:24,cost:35},
+qdp:{as:'u',sp:1,dmg:11,len:34,at:5,win:11,rh:[5,9,13],box:[0,62,150,0],inv:9,dvy:-13,kl:13,lx:6,cost:30},
+qspin:{as:'x',sp:1,dmg:8,len:30,at:8,win:11,rh:[8,12,16],box:[-64,64,92,0],lx:22,push:8,kl:16,cost:28},
+qbig:{as:'o',sp:1,dmg:28,len:30,at:9,cost:45},
+qtri:{as:'o',sp:1,dmg:12,len:26,at:7,cost:40},
+qhome:{as:'o',sp:1,dmg:11,len:28,at:7,cost:40},
+qwave:{as:'o',sp:1,dmg:24,len:28,at:8,cost:40},
+qrain:{as:'o',sp:1,dmg:11,len:32,at:8,cost:45},
 fs:{as:'s',dmg:9,len:15,at:4,box:[0,66,92,60],lx:12,push:15,stun:34,ring:1},
 bs:{as:'s',dmg:7,len:15,at:4,box:[0,52,90,66],lx:-14,inv:9,gain:8},
 as:{as:'s',dmg:10,len:15,at:4,box:[0,58,70,-18],dvy:9,bounce:-8,ring:1},
@@ -391,14 +406,56 @@ uo:{as:'o',dmg:15,len:23,at:7,cost:35},
 do:{as:'o',dmg:12,len:23,at:7,cost:30}};
 const isShot=a=>a==='o'||MOVES[a]?.as==='o';
 // Chọn chiêu theo hướng bấm (tiến/lùi tính theo hướng đang quay mặt về đối thủ)
-function pickMove(p,k,n,ground){if(n==='t'||n==='g')return n;
+// ===== LỆNH ĐẶC BIỆT kiểu Street Fighter: ↓↘→ + □/○, ↓↙← + ✕, →↓↘ + □ =====
+const DN=[1,2,3],FW=[3,6,9],BK=[1,4,7];
+function motion(p,seq){const h=p.dh;if(!h||h.length<2)return false;const n=h.length,sg=[];
+for(let i=0;i<n;i++){if(sg.length&&sg[sg.length-1].c===h[i])sg[sg.length-1].e=i;else sg.push({c:h[i],e:i})}
+let j=seq.length-1,last=-1,first=-1;
+for(let i=sg.length-1;i>=0&&j>=0;i--){if(seq[j].includes(sg[i].c)){if(j===seq.length-1)last=sg[i].e;first=sg[i].e;j--}}
+return j<0&&last>=n-9&&first>=n-22}
+// mỗi nhân vật: [↓↘→+□, ↓↙←+✕, →↓↘+□, ↓↘→+○]
+const SP=[
+[['qrush','LÂM PHONG XUNG'],['qcounter','PHẢN PHONG'],['qdp','THĂNG PHONG QUYỀN'],['qtri','TAM PHONG BA']],
+[['qgrab','THẠCH SƠN QUẬT'],['qcounter','SƠN PHẢN'],['qdp','PHÁ SƠN QUYỀN'],['qbig','THẠCH CẦU']],
+[['qwarp','YẾN LƯỢN'],['qflip','YẾN HỒI CƯỚC'],['qspin','YẾN XOAY'],['qtri','YẾN TIỄN BA']],
+[['qrush','ĐIỆN XUNG'],['qflip','ĐIỆN HỒI'],['qdp','LÔI THĂNG'],['qrain','ĐIỆN QUANG VŨ']],
+[['qflame','HỎA QUYỀN LIÊN HOÀN'],['qflip','HỎA LONG HỒI CƯỚC'],['qdp','THĂNG LONG HỎA'],['qwave','ĐỊA HỎA LONG']],
+[['qwarp','BĂNG ẢNH'],['qheal','BĂNG TÂM HỒI PHỤC'],['qdp','BĂNG TRỤ'],['qrain','BĂNG VŨ']],
+[['qwarp','XÀ HÀNH ẢNH'],['qcounter','XÀ PHẢN ĐỘC'],['qspin','XÀ TRIỀN'],['qhome','ĐỘC XÀ TRUY']],
+[['qrush','HUYẾT XUNG'],['qheal','HUYẾT TÂM HÚT'],['qspin','DẠ XOÁY'],['qhome','HUYẾT BỨC TRUY']],
+[['qrush','SAO XUNG'],['qcounter','THIÊN PHẢN'],['qdp','THĂNG SAO'],['qrain','MƯA SAO']],
+[['qrush','ROBO KHOAN'],['qcounter','GIÁP KHÁNG'],['qdp','ROBO THĂNG'],['qtri','LIÊN THANH BA']],
+[['qwarp','MIÊU ẢNH'],['qflip','MIÊU NHẢY ĐÁ'],['qspin','VỒ XOÁY'],['qtri','TAM TRẢO BA']],
+[['qgrab','KIM CANG QUẬT'],['qcounter','PHẬT CHƯỞNG PHẢN'],['qdp','THĂNG THIÊN QUYỀN'],['qbig','ĐẠI TỪ BI CHƯỞNG']],
+[['qwarp','ẢNH ĐỘN TRẢM'],['qflip','HẬU PHIÊN CƯỚC'],['qspin','PHONG XA TRẢM'],['qtri','PHI TIÊU TAM LIÊN']],
+[['qwarp','DỊCH CHUYỂN'],['qheal','PHÉP HỒI PHỤC'],['qdp','PHÁP TRỤ THĂNG'],['qrain','SAO BĂNG VŨ']],
+[['qrush','QUỶ TRẢM XÔNG'],['qcounter','PHẢN KIẾM'],['qdp','THĂNG KIẾM'],['qwave','KIẾM KHÍ ĐỊA TRẢM']],
+[['qrush','LÔI XUNG'],['qcounter','LÔI PHẢN'],['qspin','LÔI TOÀN'],['qrain','THIÊN LÔI GIÁNG']],
+[['qwarp','HỒ ẢNH'],['qheal','HỒ TÂM HỒI SINH'],['qspin','CỬU VĨ XOÁY'],['qhome','HỒ HỎA TRUY']],
+[['qgrab','THIẾT QUYỀN QUẬT'],['qcounter','GIÁP PHẢN'],['qdp','PHÁ THIÊN'],['qbig','THIẾT CẦU']],
+[['qrush','SÓNG XUNG'],['qheal','HẢI HỒI'],['qdp','THỦY TRỤ'],['qwave','SÓNG NGẦM']],
+[['qflame','LIÊN HOÀN QUYỀN'],['qflip','HỒI PHI CƯỚC'],['qdp','THĂNG LONG QUYỀN'],['qtri','LONG BA TAM']],
+[['qwarp','HỔ PHÁC'],['qcounter','HỔ PHẢN'],['qspin','HỔ TOÀN PHONG'],['qwave','HỔ KHIẾU BA']],
+[['qflame','HẮC HỎA QUYỀN'],['qflip','HẮC LONG HỒI'],['qdp','HẮC THĂNG'],['qbig','HẮC HỎA CẦU']],
+[['qwarp','PHONG ĐỘN'],['qflip','PHONG HỒI ĐÁ'],['qspin','PHONG TOÀN'],['qrain','PHONG TIỄN VŨ']],
+[['qrush','BÁ QUYỀN XÔNG'],['qcounter','PHẢN THẾ'],['qdp','THĂNG QUYỀN'],['qtri','CHẤN QUYỀN BA']]];
+const SPN=(p,a)=>{const t=SP[save.pick[p.i]];const e=t&&t.find(x=>x[0]===a);return e&&e[1]};
+function specialFor(p,n,ground){const T=SP[save.pick[p.i]];if(!T)return null;let s=-1;
+if(n==='s'){if(motion(p,[FW,DN,FW]))s=2;else if(motion(p,[DN,FW]))s=0}
+else if(n==='x'){if(motion(p,[DN,BK]))s=1}
+else if(n==='o'){if(motion(p,[DN,FW]))s=3}
+if(s<0||(!ground&&s!==3))return null;const id=T[s][0];if(p.en<(MOVES[id].cost||0))return null;p.dh.length=0;return id}
+function pickMove(p,k,n,ground){if(n==='t'||n==='g')return n;{const sp=specialFor(p,n,ground);if(sp)return sp}
 const fwd=p.face>0?k.right:k.left,bwd=p.face>0?k.left:k.right;let m=n;
 if(k.down&&(n!=='o'||ground))m=n==='s'?'u':n==='x'?'w':'do';
 else if(!ground)m=n==='s'?'as':n==='x'?'ax':'uo';
 else if(fwd&&!bwd)m=n==='s'?'fs':n==='x'?'fx':'fo';
 else if(bwd&&!fwd)m=n==='s'?'bs':n==='x'?'bx':'bo';
 return p.en>=(MOVES[m].cost||0)?m:n}
-function startVar(p,a){const V=MOVES[a];if(!V.as)return;if(V.lx){p.lx=p.face*V.lx;p.vx=p.face*Math.sign(V.lx)*4;puff(p.x,FLOOR,'#e8d3b0',8,6)}
+function startVar(p,a){const V=MOVES[a];if(!V.as)return;
+if(V.sp){const nm=SPN(p,a),c=S(p).orb;if(nm)shout(nm,c);boom(p.x,p.y-60,c,22);rings.push({x:p.x,y:p.y-60,t:12,c});flashT=Math.max(flashT,3)}
+if(V.warp){const e=f[1-p.i],c=S(p).orb;puff(p.x,p.y-50,c,14,9);const nx=Math.max(34,Math.min(606,e.x+p.face*58));p.x=p.ox=nx;p.face=-p.face;puff(p.x,p.y-50,c,14,9)}
+if(V.heal){p.hp=Math.min(100,p.hp+V.heal);texts.push({x:p.x,y:p.y-120,t:30,s:'+'+V.heal,c:'#4dff88'});boom(p.x,p.y-60,'#4dff88',24)}if(V.lx){p.lx=p.face*V.lx;p.vx=p.face*Math.sign(V.lx)*4;puff(p.x,FLOOR,'#e8d3b0',8,6)}
 if(V.inv)p.inv=Math.max(p.inv||0,V.inv);if(V.dvy!=null)p.vy=V.dvy;if(V.dvx)p.vx=p.face*V.dvx}
 function varHit(p,e,m){const c=S(p).orb,hitOk=e.stun>0||e.down>0;if(!hitOk)return;
 if(e.stun>0&&!(e.down>0)){if(m.push)e.vx=p.face*m.push;if(m.stun)e.stun=Math.max(e.stun,m.stun)}
@@ -410,7 +467,15 @@ const bonus=n=>{v.hp=Math.max(0,v.hp-n);texts.push({x:v.x,y:v.y-135,t:30,s:'-'+n
 if(pv==='fs'&&mk==='fx'){bonus(4);v.vx=A.face*16;shout('XUNG PHONG!',c);rings.push({x:v.x,y:v.y-70,t:14,c});boom(v.x,v.y-70,c,40)}
 else if(pv==='bs'&&(mk==='fs'||mk==='fx')){A.en=Math.min(100,A.en+15);shout('PHẢN CÔNG!','#35e0ff')}
 else if(vr>=2&&vr>(A.vn||0)){A.vn=vr;if(vr===2)shout('BIẾN CHIÊU!',c);else{bonus(5);A.en=Math.min(100,A.en+20);shout('LIÊN HOÀN BIẾN!','#ff4de1');flashT=6;shake=24}}}
-function shotVar(p,a,n0){for(const s of shots.slice(n0)){s.k=a;
+function shotVar(p,a,n0){
+if(a[0]==='q'){shots.length=n0;const e=f[1-p.i],d=p.face,v=d*S(p).shot,o={x:p.x+d*38,y:p.y-62,v,i:p.i,m:p.fm||1,k:a},add=q=>shots.push({...o,...q});
+if(a==='qbig')add({v:v*.5,r:34,d:28,kd:1});
+else if(a==='qtri')for(const vy of[-2.6,0,2.6])add({v:v*1.2,vy,d:12,r:9});
+else if(a==='qhome'){add({v:v*.8,vy:-3.5,home:1,d:11});add({v:v*.8,vy:3.5,home:1,d:11})}
+else if(a==='qwave')add({v:v*1.15,y:FLOOR-16,vy:0,g:0,r:18,d:24,kd:1});
+else if(a==='qrain')for(let n=-2;n<=2;n++)add({x:e.x+n*38,y:-20-Math.abs(n)*34,v:0,vy:7,d:11,r:10});
+return}
+for(const s of shots.slice(n0)){s.k=a;
 if(a==='fo'){s.v*=1.7;s.d=(s.d||14)+3}
 else if(a==='bo'){s.back=s.back||p.face*.45;s.life=s.life||70;s.v*=1.15}
 else if(a==='uo'){s.vy=5;s.g=0;s.home=0;s.v*=.9}
@@ -503,6 +568,7 @@ if(guard){stop=Math.max(stop,3);shake=Math.max(shake,5);blockSfx();shields.push(
 function update(i){
 const p=f[i],e=f[1-i],k=keys[i],h=hit[i],ground=p.y>=FLOOR;
 p.pow=(p.pow||0)-1;p.slow=(p.slow||0)-1;p.frozen=(p.frozen||0)-1;if(ground)p.dj=0;
+{const fw=p.face>0?k.right:k.left,bw=p.face>0?k.left:k.right,c=k.down?(fw&&!bw?3:bw&&!fw?1:2):k.up?(fw&&!bw?9:bw&&!fw?7:8):(fw&&!bw?6:bw&&!fw?4:5);(p.dh||(p.dh=[])).push(c);if(p.dh.length>26)p.dh.shift()}
 if(!p.aw&&p.hp>0&&p.hp<=30){p.aw=1;p.en=100;p.pow=600;stop=30;flashT=10;shake=24;boom(p.x,p.y-60,S(p).orb,60);rings.push({x:p.x,y:p.y-60,t:14,c:S(p).orb});shout('THỨC TỈNH!',S(p).orb);SFX.ult()}
 if(p.dot>0){p.dot--;if(p.hp>1)p.hp=Math.max(1,p.hp-.025);if(p.dot%6===0)puff(p.x,p.y-60,p.dc,3,4)}
 if(p.down>0){p.down--;p.act=null;p.bt=0;p.crouch=false;p.x=Math.max(25,Math.min(615,p.x+p.vx));p.vx*=.85;p.vy+=.6;p.y=Math.min(FLOOR,p.y+p.vy);return}
@@ -530,8 +596,9 @@ if(st0(p)==='barrage'&&p.t>=10&&p.t%6===4){shots.push({x:p.x+p.face*35,y:p.y-62,
 if(p.act==='t')newUlt(p,e);
 if(isShot(p.act)&&p.t===m.at){fireShot(p,p.act);SFX.shot()}
 const H=hitOf(p),active=p.t>=H.a&&p.t<H.b;
+if(m.rh&&m.rh.includes(p.t))p.done=false;
 if(m.box&&active&&!p.done){
-if(cross(atk(p,H.box),hurt(e))&&!(m.grab&&e.y<FLOOR)){cm=p.act;cf=p.fm||1;damage(e,m.dmg,p.face,m.kd,m.grab,true);e.en=Math.min(100,e.en);p.en=Math.min(100,p.en+(p.act==='t'?0:m.dmg*(p.fm||1)));p.done=true;if(m.as)varHit(p,e,m);
+if(cross(atk(p,H.box),hurt(e))&&!(m.grab&&e.y<FLOOR)){cm=p.act;cf=p.fm||1;damage(e,m.dmg,p.face,m.kd||(m.kl&&p.t>=m.kl?1:0),m.grab,true);e.en=Math.min(100,e.en);p.en=Math.min(100,p.en+(p.act==='t'?0:m.dmg*(p.fm||1)));p.done=true;if(m.as)varHit(p,e,m);
 if(p.act==='t'&&st0(p)==='freeze'&&e.hp>0){e.down=0;e.stun=e.frozen=90;e.combo=1;e.vx=0}
 if(p.act==='t'&&st0(p)==='drain'){p.hp=Math.min(100,p.hp+16);fx.push({x:p.x,y:p.y-70,t:12,c:'#4dff88'})}}}
 if(p.t>=m.len+(p.rec||0)){if(p.act==='t'&&!p.again){p.again=1;p.t=5;p.done=false;p.face=e.x>p.x?1:-1}else p.act=null}
@@ -629,7 +696,7 @@ const front=air?[[24,-40],[14,-16]]:[[18-walk/2,-25-lf*.8],[22-walk,-lf]];
 const arm=p.block?[[24,-62],[18,-94]]:[[20,-58+b],[30,-78+b]];
 const set=(q,v)=>v.forEach((n,j)=>q[j]=[...n]);
 let lean=0,lunge=0,kick=a==='x';
-if(a){const m=MOVES[a],wind=p.t<m.at-3,rec=a!=='t'&&p.t>=Math.min(m.len-6,m.at+8),uu0=Math.max(0,Math.min(1,(p.t+AL-(m.at-7))/5)),uu=a==='t'?(mx(0,1)):uu0*uu0*(3-2*uu0),mx=(X,Y)=>Array.isArray(X)?X.map((q,j)=>[q[0]+(Y[j][0]-q[0])*uu,q[1]+(Y[j][1]-q[1])*uu]):X+(Y-X)*uu;
+if(a){const m=MOVES[a],wind=p.t<m.at-3,rec=a!=='t'&&p.t>=Math.min(m.len-6,m.at+8),uu0=Math.max(0,Math.min(1,(p.t+AL-(m.at-7))/5)),uu=a==='t'?(wind?0:1):uu0*uu0*(3-2*uu0),mx=(X,Y)=>Array.isArray(X)?X.map((q,j)=>[q[0]+(Y[j][0]-q[0])*uu,q[1]+(Y[j][1]-q[1])*uu]):X+(Y-X)*uu;
 if(!rec){
 if(a==='t')kick=!wind&&(p.t>>3&1)===1;
 if(a==='s'||(a==='t'&&!kick)){set(arm,mx([[-6,-64],[10,-76]],[[34,-78],[68,-78]]));lean=mx(-.14,.24);lunge=mx(-4,10)}
@@ -893,7 +960,7 @@ const nm=S(p).un||ULT[S(p).st].name,tx=320+d*(105+inx*500);text(nm,tx,190,44,c);
 if(fin)koScreen(ox,vw);
 if(train&&state==='fight'){text('LUYỆN TẬP',320,76,14,'#fff');
 if(TR.n){text(TR.n+' ĐÒN',24,112,26,'#ffd32a','left');text('Sát thương '+Math.round(TR.d),24,132,14,'#fff','left')}text('Combo mạnh nhất '+Math.round(TR.b),24,150,12,'#9fe8ff','left');
-if(TR.list){const c=S(f[0]);g.fillStyle='#000b';g.fillRect(446,92,184,182);['□ Đấm    ✕ Đá','○ Chưởng    △ Tuyệt chiêu','▼+□ Móc ngược    ▼+✕ Quét','✊ Vật    🛡 Đỡ    🛡+□ Phản','◀◀ ▶▶ Lướt    ▲▲ Nhảy đôi','L1 khi bị đánh: phá combo','▶/◀ + □ ✕ ○: chiêu tiến/lùi','Trên không + □ ✕ ○: đòn nhảy','▼+○ Chưởng quét đất','Đổi chiêu liên tục → BIẾN CHIÊU'].forEach((t,n)=>text(t,454,108+n*17,11,'#fff','left'));text('△ '+(c.un||ULT[st0(f[0])].name),454,266,12,'#ffcf3f','left')}}
+if(TR.list){const c=S(f[0]);g.fillStyle='#000b';g.fillRect(446,92,184,182);['□ Đấm    ✕ Đá','○ Chưởng    △ Tuyệt chiêu','▼+□ Móc ngược    ▼+✕ Quét','✊ Vật    🛡 Đỡ    🛡+□ Phản','◀◀ ▶▶ Lướt    ▲▲ Nhảy đôi','L1 khi bị đánh: phá combo','▶/◀ + □ ✕ ○: chiêu tiến/lùi','Trên không + □ ✕ ○: đòn nhảy','▼+○ Chưởng quét đất','Đổi chiêu liên tục → BIẾN CHIÊU'].forEach((t,n)=>text(t,454,108+n*17,11,'#fff','left'));text('△ '+(c.un||ULT[st0(f[0])].name),454,266,12,'#ffcf3f','left');{const T=SP[save.pick[0]];if(T){g.fillStyle='#000b';g.fillRect(10,166,196,80);['↓↘→+□','↓↙←+✕','→↓↘+□','↓↘→+○'].forEach((k,n)=>{text(k,18,184+n*17,10,'#9fd','left');text(T[n][1],72,184+n*17,10,'#fff','left')})}}}}
 if(!train&&state==='fight')for(const v of f)if(v.stun>0&&v.combo>1){const left=v.i===1;text(v.combo+' ĐÒN',left?24:616,124,28,'#ffd32a',left?'left':'right')}
 if(msg&&state!=='end'&&!(fin&&msg==='K.O.'))text(msg,320,140,msg.length>6?60:84,'#ffd32a');
 g.restore();
