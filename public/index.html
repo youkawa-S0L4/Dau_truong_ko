@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Đấu Trường K.O.</title>
+<meta name="description" content="Game đối kháng 2D với 24 đấu sĩ, chiêu đặc biệt, combo và đấu online. Miễn phí, không quảng cáo.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#23252e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Đấu Trường KO">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<noscript><p style="color:#fff;font:16px system-ui;padding:20px">Game cần bật JavaScript để chạy.</p></noscript>
 <meta name="claude:search" content="Game đối kháng hai người, chơi chung một điện thoại hoặc online qua mã phòng, giao diện kiểu máy chơi game cầm tay. Mỗi bên có nút di chuyển và bốn nút kỹ năng △○✕□. Mở đầu bằng FIGHT, kết thúc bằng K.O.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,900&display=swap">
 <style>
@@ -181,6 +186,14 @@ button.on{transform:translateY(3px);box-shadow:none;background:#fff6}
 <div class="pad" id="p2"></div>
 </div>
 <script>
+var VER='1.0.0',crashN=0,crashT=0,crashSent=0;
+function crash(e){try{const n=performance.now();if(n-crashT>5000)crashN=0;crashT=n;crashN++;console.error(e);
+if(crashSent<3&&location.protocol!=='file:'){crashSent++;navigator.sendBeacon('/log',JSON.stringify({m:String(e&&e.message||e).slice(0,300),s:String(e&&e.stack||'').slice(0,400),v:VER}))}
+if(crashN>=60)showCrash()}catch(x){}}
+function showCrash(){if(document.getElementById('crash'))return;const d=document.createElement('div');d.id='crash';d.style.cssText='position:fixed;inset:0;z-index:99;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font:16px system-ui;text-align:center;padding:20px';
+d.innerHTML='<b style="font-size:20px">Game gặp lỗi</b><span>Bấm nút để tải lại. Cài đặt và đấu sĩ của bạn vẫn được giữ.</span><button style="font:700 16px system-ui;padding:10px 22px;border-radius:10px;border:0;background:#ffd32a" onclick="location.reload()">Tải lại</button>';document.body.appendChild(d)}
+addEventListener('error',e=>crash(e.error||e.message));addEventListener('unhandledrejection',e=>crash(e.reason));
+
 const $=s=>document.querySelector(s),cv=$('canvas');let main=cv.getContext('2d',{alpha:false});
 let g=main;const bg=document.createElement('canvas');let bgKey='',bgs=[],RH=360;const heads={};
 const keys=[{},{}],hit=[{},{}];
@@ -277,9 +290,9 @@ setInterval(()=>{const on=!save.mute&&!document.hidden&&(state==='menu'||state==
 if(on&&MENU.paused&&!menuFail)MENU.play().catch(()=>{});else if(!on&&!MENU.paused)MENU.pause()},250);
 function say(t){if(save.mute)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.pitch=.4;speechSynthesis.speak(u)}catch(e){}}
 let note=0,stop=0,fx=[];
-let bus,echo,white,verb,crunch;
+let bus,echo,white,verb,crunch,master;
 function audio(){loadBufs();if(bus)return;
-bus=ac.createDynamicsCompressor();const m=ac.createGain();m.gain.value=.9;bus.connect(m).connect(ac.destination);
+bus=ac.createDynamicsCompressor();const m=ac.createGain();master=m;m.gain.value=.9*(save.vol??1);bus.connect(m).connect(ac.destination);
 echo=ac.createDelay();echo.delayTime.value=.19;const fb=ac.createGain();fb.gain.value=.3;echo.connect(fb).connect(echo);echo.connect(bus);
 const len=ac.sampleRate*.25|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const y=ir.getChannelData(c);for(let n=0;n<len;n++)y[n]=(ARND()*2-1)*(1-n/len)**3}
 verb=ac.createConvolver();verb.buffer=ir;const vg=ac.createGain();vg.gain.value=.45;verb.connect(vg).connect(bus);
@@ -1062,8 +1075,13 @@ if(v==='main')el.innerHTML=`<header><b class="logo">ĐẤU TRƯỜNG K.O.</b><sp
 else if(v==='roster')el.innerHTML=top('KHO ĐẤU SĨ')+`<div class="home"><div class="show">${hero}<small class="u">Tuyệt chiêu: ${c.un||ULT[c.ut||c.st].name}</small><button data-main>${save.pick[0]===j?'Đang dùng':'Chọn làm chính'}</button></div>
 <div class="list">${ROSTER.map((o,n)=>`<button data-look="${n}" class="${n===j?'sel':''}" style="--c:${o.orb}"><canvas width="90" height="130" data-j="${n}" data-i="0"></canvas></button>`).join('')}</div></div>`;
 else if(v==='help')el.innerHTML=top('HƯỚNG DẪN')+`<div class="doc">${$('#help').innerHTML}</div>`;
-else el.innerHTML=top('CÀI ĐẶT')+`<div class="doc set"><button data-s="df">Độ khó máy<b>${DIFF[save.df??1].n}</b></button><button data-s="mute">Âm thanh<b>${save.mute?'Tắt':'Bật'}</b></button><button data-s="one">Combo 20 đòn kết liễu<b>${save.one===false?'Tắt':'Bật'}</b></button><button data-s="novib">Rung<b>${save.novib?'Tắt':'Bật'}</b></button><button data-s="lite">Đồ họa<b>${save.lite?'Nhẹ (đỡ giật)':'Đẹp'}</b></button><button data-s="pad">Tùy chỉnh nút điều khiển<b>›</b></button><button data-s="fs">Toàn màn hình<b>›</b></button></div>`;
+else if(v==='about')el.innerHTML=top('GIỚI THIỆU')+`<div class="doc"><b>Đấu Trường K.O.</b> — phiên bản ${VER}<br>Game đối kháng ${ROSTER.length} đấu sĩ, chơi với máy, 2 người hoặc online. Miễn phí, không quảng cáo, không cần tài khoản.<br><br>
+<a href="/privacy" target="_blank" style="color:#6fd0ff">Chính sách quyền riêng tư</a> · <a href="/terms" target="_blank" style="color:#6fd0ff">Điều khoản sử dụng</a><br><br>
+${isApp()?'':'Cài như app: trên Android bấm "Cài game lên màn hình" trong Cài đặt (hoặc menu trình duyệt › Cài đặt ứng dụng). Trên iPhone: bấm nút Chia sẻ › Thêm vào Màn hình chính.<br><br>'}
+Phông chữ Barlow Condensed (SIL Open Font License). Game chỉ lưu cài đặt trên máy bạn; chơi online không lưu nội dung ván đấu.</div>`;
+else el.innerHTML=top('CÀI ĐẶT')+`<div class="doc set"><button data-s="df">Độ khó máy<b>${DIFF[save.df??1].n}</b></button><button data-s="mute">Âm thanh<b>${save.mute?'Tắt':'Bật'}</b></button><button data-s="vol">Âm lượng<b>${Math.round((save.vol??1)*100)}%</b></button><button data-s="one">Combo 20 đòn kết liễu<b>${save.one===false?'Tắt':'Bật'}</b></button><button data-s="novib">Rung<b>${save.novib?'Tắt':'Bật'}</b></button><button data-s="lite">Đồ họa<b>${save.lite?'Nhẹ (đỡ giật)':'Đẹp'}</b></button><button data-s="pad">Tùy chỉnh nút điều khiển<b>›</b></button><button data-s="fs">Toàn màn hình<b>›</b></button>${installEv&&!isApp()?'<button data-s="install">Cài game lên màn hình<b>›</b></button>':''}<button data-s="tut">Xem lại hướng dẫn nhanh<b>›</b></button><button data-v="about">Giới thiệu và pháp lý<b>›</b></button></div>`;
 const L=el.querySelector('.list');if(L)paint(L);
+if(v==='main'&&!save.tut)setTimeout(()=>{if(!save.tut&&state==='menu')tutorial()},400);
 el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;beep(520,.05);
 if('online'in d){netMenu();return}
 if(d.v){look=save.pick[0];lobby(d.v)}
@@ -1072,6 +1090,9 @@ else if(d.look){const y=L.scrollTop;look=+d.look;lobby('roster');el.querySelecto
 else if('main'in d){save.pick[0]=look;wear();lobby('roster')}
 else if(d.s==='fs')st.querySelector('.fs').click();
 else if(d.s==='pad')padEdit();
+else if(d.s==='vol'){const V=[1,.7,.4,.15],i=V.indexOf(save.vol??1);save.vol=V[(i+1)%V.length];if(master)master.gain.value=.9*save.vol;wear();lobby('set')}
+else if(d.s==='install'){if(installEv){installEv.prompt();installEv.userChoice.finally(()=>{installEv=null;lobby('set')})}}
+else if(d.s==='tut')tutorial();
 else{if(d.s==='one')save.one=save.one===false;else if(d.s==='df')$('#diff').onclick();else save[d.s]=!save[d.s];wear();lobby('set')}});
 if(!lbOn){lbOn=true;requestAnimationFrame(lbDraw)}}
 $('#home').onclick=()=>{$('#go').textContent='Bắt đầu đấu';lobby('main')};
@@ -1160,7 +1181,7 @@ rt=setTimeout(connect,800)};
 function connect(){if(dead)return;let w;try{w=new WebSocket(url())}catch(e){return fail('network')}
 ws=w;up=false;
 w.onmessage=e=>{if(ws!==w)return;lastRx=performance.now();let m;try{m=JSON.parse(e.data)}catch(x){return}
-if(m.t==='hi'){me=m.id;tk=m.tk;up=true;tries=0;if(!done){done=true;res(api)}else{downAt=0;link('up')}}
+if(m.t==='hi'){me=m.id;tk=m.tk;if(m.room)name=m.room;api.host=!!m.host;up=true;tries=0;if(!done){done=true;res(api)}else{downAt=0;link('up')}}
 else if(m.t==='k'){}
 else if(m.t==='full'||m.t==='none'||m.t==='taken'||m.t==='busy')fail(m.t)
 else if(m.t==='emit'){for(const f of H[m.topic]||[])f({topic:m.topic,data:m.data,peer:m.peer,isMe:false})}
@@ -1180,7 +1201,7 @@ function pull(){if(!nr||!net.opp)return;for(const p of nr.peers()){if(p.isMe||p.
 function publish(){const B=net.buf[net.me],m=[];for(let j=0;j<24&&net.sent-j>=0;j++)m.push(B[net.sent-j]|0);nr.presence({d:{e:net.epoch,f:net.sent,m}}).catch(()=>{})}
 function stallMsg(){return net.linkDown?'Mất kết nối, đang nối lại…':net.oppAway?'Đối thủ mất kết nối, đang chờ…':net.stall>900?'Đối thủ không phản hồi — bấm Thoát để rời':'Đang chờ đối thủ…'}
 // ===== ROLLBACK: chạy ngay theo dự đoán, khi nhận dữ liệu thật mà khác thì quay lại sửa =====
-const RB_MAX=10,RENDER_KEYS=['cr','ln','lg','pr','pf','pa','trail'];
+const RB_MAX=10,RENDER_KEYS=['cr','ln','lg','pr','pf','pa','trail','gh'];
 const simSnap=()=>structuredClone({f,shots,items,texts,fx,sparks,dust,rings,shields,ban,first,state,wins,msg,fin,ko,slow,round,timer,clock,stop,shake,flashT,cutT,cut,cm,cf,s:net.s});
 function simLoad(S0){const S=structuredClone(S0),old=f;({f,shots,items,texts,fx,sparks,dust,rings,shields,ban,first,state,wins,msg,fin,ko,slow,round,timer,clock,stop,shake,flashT,cutT,cut,cm,cf}=S);net.s=S.s;
 if(old)for(const q of f){const o=old[q.i];if(o)for(const k of RENDER_KEYS)if(o[k]!==undefined)q[k]=o[k]}}
@@ -1228,24 +1249,26 @@ el.innerHTML='<h2>CHƠI ONLINE</h2><p id="ns">Đang kết nối…</p>';
 try{fetch('/healthz',{cache:'no-store'}).catch(()=>{})}catch(e){}   // đánh thức server (gói miễn phí hay ngủ)
 try{room=makeRoom()}catch(e){room=null}
 if(!room){el.innerHTML='<h2>CHƠI ONLINE</h2><p style="max-width:80%">Chưa kết nối được tới server.</p><button class="m" id="nb">Quay lại</button>';$('#nb').onclick=netBack;return}
-el.innerHTML='<h2>CHƠI ONLINE</h2><p id="ns">Một người tạo phòng, người kia nhập mã.</p><div class="row"><button class="m" id="nc">Tạo phòng</button></div><div class="row"><input id="ni" inputmode="numeric" maxlength="4" placeholder="Mã 4 số"><button class="m" id="nj">Vào phòng</button></div><button class="m" id="nb">Quay lại</button>';
+el.innerHTML='<h2>CHƠI ONLINE</h2><p id="ns">Đấu nhanh để tự ghép với người lạ, hoặc tạo phòng rồi gửi mã cho bạn bè.</p><div class="row"><button class="m" id="nq" style="border-color:#3ee6a8">ĐẤU NHANH</button></div><div class="row"><button class="m" id="nc">Tạo phòng</button></div><div class="row"><input id="ni" inputmode="numeric" maxlength="4" placeholder="Mã 4 số"><button class="m" id="nj">Vào phòng</button></div><button class="m" id="nb">Quay lại</button>';
 $('#nb').onclick=netBack;
+$('#nq').onclick=()=>netEnter('nhanh',false,true);
 $('#nc').onclick=()=>netEnter(String(1000+(ARND()*9000|0)),true);
 $('#nj').onclick=()=>{const c=$('#ni').value.replace(/\D/g,'');if(c.length!==4){$('#ns').textContent='Nhập đủ mã 4 số.';return}netEnter(c,false)};
 }
 const okPick=v=>Number.isInteger(v)&&v>=0&&v<ROSTER.length;
-async function netEnter(code,host){
-const ns=t=>{const e=$('#ns');if(e)e.textContent=t},lock=v=>{const a=$('#nc'),b=$('#nj');if(a)a.disabled=v;if(b)b.disabled=v};
+async function netEnter(code,host,quick){
+const ns=t=>{const e=$('#ns');if(e)e.textContent=t},lock=v=>{const a=$('#nc'),b=$('#nj'),q=$('#nq');if(a)a.disabled=v;if(b)b.disabled=v;if(q)q.disabled=v};
 lock(true);ns('Đang kết nối…');
 const onTry=n=>ns('Server đang thức dậy, có thể mất tới 1 phút… ('+n+'/20)');
 try{
-if(host){for(let k=0;;k++){try{nr=await room.join('ko'+code,'create',onTry);break}catch(e){if(e&&e.code==='taken'&&k<6){code=String(1000+(ARND()*9000|0));continue}throw e}}}
+if(quick){nr=await room.join('quick','quick',onTry);host=!!nr.host}
+else if(host){for(let k=0;;k++){try{nr=await room.join('ko'+code,'create',onTry);break}catch(e){if(e&&e.code==='taken'&&k<6){code=String(1000+(ARND()*9000|0));continue}throw e}}}
 else nr=await room.join('ko'+code,'join',onTry);
 }catch(e){const c=e&&e.code;lock(false);nr=null;
 ns(c==='full'?'Phòng đã đủ 2 người.':c==='none'?'Không có phòng '+code+'. Kiểm tra lại mã, hoặc nhờ bạn tạo phòng trước.':c==='taken'?'Không tạo được phòng, thử lại nhé.':c==='busy'?'Server đang quá tải, thử lại sau ít phút.':'Không kết nối được server. Kiểm tra mạng rồi thử lại.');return}
 Object.assign(net,{D:D,rtt:0,jit:0,floor:2,se:0,calm:0,stalling:false,linkDown:false,oppAway:false,tk:0,epoch:0,myRe:false,oppRe:false,on:true,run:false,lost:false,started:false,seen:false,host,me:host?0:1,opp:null,code,buf:[{},{}],fr:0,conf:0,pred:{},snap:{},rs:0,rbN:0,rbT:0,rbLast:0,sent:-1,stall:0,orig:[save.pick[0],save.map]});
 for(const k of[0,1]){raw[k]={};rawHit[k]={}}
-ns(host?'Mã phòng: '+code+' — gửi mã này cho bạn. Đang chờ đối thủ…':'Đang vào phòng '+code+'…');
+ns(quick?(host?'Đang tìm đối thủ… (bấm Quay lại để hủy)':'Đã tìm thấy đối thủ, đang vào trận…'):host?'Mã phòng: '+code+' — gửi mã này cho bạn. Đang chờ đối thủ…':'Đang vào phòng '+code+'…');
 nr.on('hello',m=>{if(m.isMe||net.started||!net.host||!okPick(m.data&&m.data.pick))return;net.opp=m.peer;
 net.cfg={pick:[save.pick[0],m.data.pick],stage:ARND()*STAGES.length|0,one:save.one!==false,seed:ARND()*2e9|0};netStart(net.cfg)});
 nr.on('cfg',m=>{const c=m.data;if(m.isMe||net.started||net.host||!c||!Array.isArray(c.pick)||!c.pick.every(okPick)||!Number.isInteger(c.stage)||c.stage<0||c.stage>=STAGES.length||!Number.isInteger(c.seed))return;net.opp=m.peer;netStart(c)});
@@ -1297,11 +1320,39 @@ if(R.t>=R.k0-22&&R.t<=R.k0+18)text('SLOW',vw-24,22,13,'#ffd32a','right');
 text('Chạm để bỏ qua',vw/2,348,11,'#fffa','center');g.setTransform(1,0,0,1,0,0)}
 addEventListener('pointerdown',()=>{if(replay)replay.skip=true},true);
 addEventListener('keydown',()=>{if(replay)replay.skip=true},true);
-(function loop(t=0){const el=Math.min(50,t-last);last=t;
+// ===== ỨNG DỤNG: cài lên màn hình, chơi offline, cập nhật có kiểm soát =====
+let installEv=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(view==='set')lobby('set')});
+addEventListener('appinstalled',()=>{installEv=null;if(view==='set')lobby('set')});
+function uiToast(text,onTap){const old=$('#utoast');if(old)old.remove();const d=document.createElement('button');d.id='utoast';d.textContent=text;
+d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;background:#ffd32a;color:#111;border:0;border-radius:10px;padding:8px 16px;font:700 14px system-ui;box-shadow:0 4px 14px #0008';
+d.onclick=()=>{d.remove();onTap&&onTap()};document.body.appendChild(d)}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+const had=!!navigator.serviceWorker.controller;let rl=false;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()});
+const ask=w=>{const t=setInterval(()=>{if(state==='menu'){clearInterval(t);uiToast('Có bản cập nhật mới — bấm để cập nhật',()=>w.postMessage('skip'))}},1500)};
+addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').then(reg=>{
+if(reg.waiting&&had)ask(reg.waiting);
+reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+setInterval(()=>reg.update().catch(()=>{}),3600e3)}).catch(()=>{}))}
+// hướng dẫn lần đầu
+function tutorial(){if(document.getElementById('tut'))return;const d=document.createElement('div');d.id='tut';
+d.style.cssText='position:fixed;inset:0;z-index:70;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px';
+d.innerHTML=`<div style="max-width:560px;width:100%;background:#1d1f28;border:2px solid #ffd32a;border-radius:16px;padding:16px 18px;text-align:left;font:15px/1.5 system-ui;color:#fff">
+<b style="font-size:20px;color:#ffd32a">Cách chơi nhanh</b>
+<ul style="margin:10px 0 12px;padding-left:20px"><li><b>◀ ▶</b> di chuyển, <b>▲</b> nhảy, <b>▼</b> ngồi. Bấm <b>◀◀</b> hoặc <b>▶▶</b> để lướt.</li>
+<li><b>□</b> Đấm, <b>✕</b> Đá, <b>○</b> Chưởng, <b>△</b> Tuyệt chiêu khi đầy năng lượng.</li>
+<li><b>🛡</b> Đỡ đòn, <b>✊</b> Vật để phá thế đỡ.</li>
+<li>Đòn trúng thì bấm tiếp nút khác để nối <b>combo</b>. Đổi chiêu càng nhiều càng mạnh.</li>
+<li>Mỗi đấu sĩ có <b>chiêu riêng</b>: ↓↘→ + □, ↓↙← + ✕, →↓↘ + □, ↓↘→ + ○ (xem mục Hướng dẫn).</li></ul>
+<button id="tutok" style="font:800 17px system-ui;padding:10px 26px;border:0;border-radius:10px;background:#ffd32a;color:#111">Đã hiểu</button></div>`;
+document.body.appendChild(d);$('#tutok').onclick=()=>{d.remove();save.tut=1;wear()}}
+(function loop(t=0){try{const el=Math.min(50,t-last);last=t;
 avg+=(el-avg)*.05;bad=avg>20&&!document.hidden?bad+1:0;if(bad>90&&RH>270){RH-=45;bad=0;fit()}acc+=el;const dt=1000/60;if(paused)acc=0;else if(fin){fin+=el/15;if(fin>330)fin=0}
 if(replay){rpTick(el);acc=0}else{while(acc>=dt*(slow>0?4:1)){acc-=dt*(slow>0?4:1);step();if(!net.on||!net.run)rpPush(simSnap())}
 if(state==='end'&&!rpDone&&!paused)rpStart()}
-const sl=slow>0?4:1;if(!replay)AL=Math.min(1,acc/(dt*sl));DT=replay?1:paused?0:Math.min(2,el/dt)/sl*(stop>0?.15:1);zp*=Math.pow(.86,DT);if(covered())warmBg();else{draw();if(replay)rpOverlay()}requestAnimationFrame(loop)})();
+const sl=slow>0?4:1;if(!replay)AL=Math.min(1,acc/(dt*sl));DT=replay?1:paused?0:Math.min(2,el/dt)/sl*(stop>0?.15:1);zp*=Math.pow(.86,DT);if(covered())warmBg();else{draw();if(replay)rpOverlay()}}catch(e){crash(e)}requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
