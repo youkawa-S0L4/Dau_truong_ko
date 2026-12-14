@@ -1,5 +1,5 @@
 // Service worker: chạy offline (đấu với máy, 2 người, luyện tập) và cập nhật có kiểm soát.
-const V = 'ko-v1';
+const V = 'ko-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/privacy', '/terms'];
 
 self.addEventListener('install', e => {
