@@ -24,7 +24,24 @@ Gói này đã được nâng thành **web app cài được (PWA)** có server 
 2. **Deploy lên Render** (như trước) rồi mở thử trên điện thoại thật.
 3. **Thử trên máy thật**, tối thiểu: 1 Android tầm trung/yếu, 1 iPhone, mạng 4G và wifi yếu. Các bài thử của tôi chạy trên trình duyệt giả lập, chưa thay được máy thật.
 4. **Kiểm tra bản quyền âm thanh**: game có sẵn mẫu âm thanh nhúng trong file. Nếu bạn không chắc nguồn gốc/giấy phép từng âm thanh, hãy thay bằng âm thanh tự tạo hoặc miễn phí bản quyền. Đây là lý do phổ biến khiến app bị gỡ.
-5. **Tên nhân vật và hình ảnh**: nên chắc chắn không trùng tên/nhân vật của game khác đang có bản quyền.
+5. **Nhân vật có bản quyền**: bạn cho biết đã được cấp phép. Hãy lưu hợp đồng cho từng thương hiệu và làm theo mục "Nhân vật có bản quyền" trong `NOI-DUNG-CUA-HANG.md`. Giấy phép cần cho phép dùng trong game trên cửa hàng ứng dụng.
+
+
+## Tối ưu riêng cho Android (bản 1.1.0)
+
+| Vấn đề trên Android | Cách xử lý trong game |
+|---|---|
+| Máy yếu bị giật, nóng máy | **Tự điều chỉnh hiệu năng**: đo FPS khi đánh, nếu thấp thì tự hạ dần (giới hạn 60 FPS trên màn hình 90/120Hz, bỏ bớt hiệu ứng, giảm độ phân giải còn 300/252/216p). Máy mạnh giữ nguyên chất lượng cao. Nhớ mức đã chọn cho lần sau; mạnh lên thì tự nâng lại. Có thể ép "Cao nhất" hoặc bật "Hiện FPS" trong Cài đặt |
+| Màn hình tắt giữa trận | Giữ sáng màn hình khi đang đánh (Wake Lock), tự nhả khi ra menu hoặc ẩn app |
+| Bấm Back thoát app đột ngột | Khi chạy như app: Back giữa trận sẽ tạm dừng, ở màn phụ thì quay về sảnh, ở sảnh chính phải bấm Back hai lần mới thoát |
+| Vuốt từ cạnh màn hình bị tính là Back | Nút điều khiển đẩy vào trong 20px khỏi cạnh; chế độ toàn màn hình của app giúp tránh cử chỉ vuốt cạnh |
+| Tai thỏ/camera đục lỗ che thanh máu | Tự co vùng chơi tránh vùng cắt khuyết ở hai bên |
+| Kéo xuống làm tải lại trang | Đã chặn (overscroll) |
+| Độ trễ hình | Canvas ở chế độ độ trễ thấp (`desynchronized`), âm thanh `latencyHint: interactive` |
+| Đổi wifi ↔ 4G giữa trận online | Phát hiện mất kết nối trong ~2,5 giây (trước là 7 giây) khi hệ thống báo đổi mạng, rồi tự nối lại |
+| Pin | Tạm dừng âm thanh khi app ẩn, giới hạn FPS khi máy nóng/yếu |
+
+Kết quả đo (giả lập máy yếu bằng cách làm chậm CPU, trình duyệt máy tính): ở mức chậm 4×, game tự hạ từ mức 0 lên mức 5 trong ~25 giây và FPS tăng từ ~35 lên ~55; ở mức chậm 8×, từ ~12 lên ~35 FPS; ở máy mạnh giữ nguyên mức 0, 60 FPS. Đây là giả lập, số trên điện thoại thật sẽ khác: cần bạn thử trên máy thật và dùng "Hiện FPS" để xem.
 
 ## 3. Đưa lên Google Play (cách dễ nhất: TWA, bọc đúng web app này)
 

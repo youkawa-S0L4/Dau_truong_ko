@@ -13,8 +13,11 @@
   "iconUrl": "https://TEN-DICH-VU-CUA-BAN.onrender.com/icons/icon-512.png",
   "maskableIconUrl": "https://TEN-DICH-VU-CUA-BAN.onrender.com/icons/maskable-512.png",
   "webManifestUrl": "https://TEN-DICH-VU-CUA-BAN.onrender.com/manifest.webmanifest",
-  "appVersionName": "1.0.0",
-  "appVersion": "1",
+  "appVersionName": "1.2.0",
+  "appVersion": "3",
   "fallbackType": "customtabs",
-  "signingKey": { "path": "./android.keystore", "alias": "ko" }
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "ko"
+  }
 }
